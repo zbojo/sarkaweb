@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML – teória a otázky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jasný, pokojný učiteľ – krátke vety, veľa príkladov
+   IDEA: otvorený prehliadač s DevTools – stránka sa dá rozobrať na kúsky
+   PICTURE: interaktívna „anatómia“ stránky z cvičenia (header/nav/main/article/footer)
+   COLOUR and TYPE: kameň #e7e4df, čierna, tehlová #c8371e, biele panely; Schibsted Grotesk + JetBrains Mono na kód
+   LAYOUT: úvod, veľká anatómia, potom kapitoly s ukážkami, ihrisko a kvíz na konci */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#171513,#ece8e2);--mute:light-dark(#5c5750,#a39d94);
+--panel:light-dark(#ffffff,#221f1c);--line:light-dark(#cfcac2,#3a3531);--acc:light-dark(#c8371e,#ff6a4d);
+--ok:light-dark(#1d6b45,#5fd39a);--okbg:light-dark(#e3f2ea,#17321f);--badbg:light-dark(#fbe6e1,#3a1a14);
+--code:light-dark(#f3f1ed,#1b1916);--tag:light-dark(#8a2a17,#ff9a83)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;margin:0 0 12px;text-wrap:balance;font-weight:800}
+h3{font-size:19px;margin:22px 0 6px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:19px;color:var(--mute);max-width:62ch}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0 14px;overflow-x:auto;line-height:1.5}
+pre .t{color:var(--tag)}pre .c{color:var(--mute);font-style:italic}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+.scroll{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
+.scroll a{flex:none;color:inherit;text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500;font-size:15px}
+.scroll a:hover,.scroll a:focus-visible{background:var(--acc);color:#fff;outline:none}
+@media(max-width:900px){nav.toc{position:static}}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+section.band+section.band{border-top:1px solid var(--line)}
+button,.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.pri:hover{filter:brightness(1.1)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note{border-left:4px solid var(--acc);background:var(--panel);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0;max-width:72ch}
+/* prehliadač */
+.browser{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -22px rgba(0,0,0,.45);overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--code)}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--line)}.dot:first-child{background:var(--acc)}
+.url{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font:13px "JetBrains Mono",monospace;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page{padding:14px;display:grid;gap:8px}
+.bx{display:block;width:100%;text-align:left;border:1.5px dashed var(--mute);border-radius:8px;padding:8px 10px;background:transparent;min-height:0;font-weight:500;font-size:14px;color:var(--ink)}
+.bx{cursor:pointer}.bx:hover{border-color:var(--acc)}
+.bx.on{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.bx b{font-family:"JetBrains Mono",monospace;color:var(--tag);font-size:13px}
+.bx .in{display:grid;gap:6px;margin-top:6px}
+.nl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nl span{font-size:12.5px;padding:2px 8px;border-radius:4px;background:var(--code)}
+.ph{height:8px;border-radius:4px;background:var(--line);margin:4px 0}
+#anaInfo h3{margin-top:0;font-family:"JetBrains Mono",monospace;color:var(--acc)}
+/* tabuľky */
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+.stack td:first-child{font-family:"JetBrains Mono",monospace;font-weight:600;white-space:nowrap}
+.demo td,.demo th{text-align:center}
+.demo .hl{background:color-mix(in srgb,var(--acc) 22%,transparent);outline:2px solid var(--acc);outline-offset:-2px}
+.demo .bad{background:var(--badbg)}
+/* médiá */
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;background:var(--panel);cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:14px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+#mediaOut video,#mediaOut audio{width:100%;max-width:520px;display:block;margin:8px 0;border-radius:6px}
+#mediaMsg{font-size:14px;color:var(--mute);min-height:1.5em}
+/* ihrisko */
+textarea{width:100%;min-height:280px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font-size:16px;line-height:1.5;resize:vertical}
+#out{background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;min-height:280px;padding:12px;overflow:auto}
+/* kvíz */
+.qbar{position:sticky;top:52px;z-index:4;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:16px}
+@media(max-width:900px){.qbar{top:0}}
+.score{font-weight:700;font-size:18px;margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;padding:4px 12px;font-size:14px;border-width:1px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.q.good{border-color:var(--ok)}.q.wrong{border-color:var(--acc)}
+.qh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.qn{font-weight:800;color:var(--acc)}.qt{font-size:13px;color:var(--mute)}
+.qq{font-weight:600;font-size:17px;margin:0 0 10px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;min-height:44px}
+.opt input{margin-top:4px;width:18px;height:18px;accent-color:var(--acc);flex:none}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.ok::after{content:"✓ správne";margin-left:auto;color:var(--ok);font-weight:700;font-size:13px;white-space:nowrap;padding-left:8px}
+.opt.no{background:var(--badbg);border-color:var(--acc)}
+.txt{width:100%;max-width:360px;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--code);color:var(--ink);font-family:"JetBrains Mono",monospace}
+.ans{display:none;margin-top:10px;padding:10px 14px;border-radius:8px;background:var(--okbg);border:1px solid var(--ok)}
+.ans b{color:var(--ok)}
+.show .ans{display:block}
+.res{font-weight:700;margin-left:6px}.res.g{color:var(--ok)}.res.w{color:var(--acc)}
+.small{font-size:14px;color:var(--mute)}
+footer.band{font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-family:"Schibsted Grotesk",sans-serif;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <h1>HTML: stránka blogu, tabuľky a médiá</h1>
+  <p class="lead">Výťah zo všetkých súborov cvičenia: kostra dokumentu, sémantické značky, odkazy, tabuľka s <code>rowspan</code>/<code>colspan</code>, obrázky, video a audio. Na konci je kvíz, v ktorom si jedným tlačidlom zobrazíš všetky správne odpovede.</p>
+  <div class="grid2" style="margin-top:24px">
+   <div class="browser" aria-label="Anatómia stránky index.html">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">127.0.0.1:5500/index.html</span></div>
+    <div class="page" id="ana">
+     <div class="bx" data-k="header" role="button" tabindex="0"><b>&lt;header id="header-app"&gt;</b>
+      <div class="in"><span class="bx" data-k="nav" role="button" tabindex="0"><b>&lt;nav&gt;</b><span class="nl"><span>GOOGLE</span><span>Clanok 4</span><span>Blogers</span><span>Media</span><span>Contact</span></span></span></div>
+     </div>
+     <div class="bx" data-k="main" role="button" tabindex="0"><b>&lt;main&gt;</b>
+      <div class="in"><span class="bx" data-k="article" role="button" tabindex="0"><b>&lt;article class="article-container"&gt;</b>
+       <span class="in">
+        <span class="bx" data-k="aheader" role="button" tabindex="0"><b>&lt;header&gt;</b> h1 nadpis · autor | dátum</span>
+        <span class="bx" data-k="section" role="button" tabindex="0"><b>&lt;section&gt;</b><span class="ph" style="width:92%"></span><span class="ph" style="width:80%"></span></span>
+        <span class="bx" data-k="afooter" role="button" tabindex="0"><b>&lt;footer&gt;</b> Likes: 10 | Dislikes: 1</span>
+       </span></span>
+       <span class="bx" data-k="article04" role="button" tabindex="0"><b>&lt;article id="article-04"&gt;</b> … 4. článok</span>
+      </div>
+     </div>
+     <div class="bx" data-k="footer" role="button" tabindex="0"><b>&lt;footer id="footer-app"&gt;</b> 2026 @copyright</div>
+    </div>
+   </div>
+   <div class="panel" id="anaInfo" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Kapitoly"><div class="scroll">
+ <a href="#vytah">Výťah</a><a href="#postup">Postup</a><a href="#kostra">Kostra</a><a href="#semantika">Sémantika</a><a href="#odkazy">Odkazy</a><a href="#tabulky">Tabuľky</a><a href="#media">Obrázky, video, audio</a><a href="#ihrisko">Ihrisko</a><a href="#otazky">Otázky</a>
+</div></nav>
+
+<main>
+<section class="band" id="vytah"><div class="wrap">
+ <h2>Výťah: čo je v archíve</h2>
+ <p>Archív obsahuje jeden malý web „blog“ s piatimi stránkami a zadaním v README. Všetky stránky majú rovnakú kostru: rovnaká navigácia v hlavičke, rovnaká pätička a vlastný CSS súbor pre danú stránku.</p>
+ <table class="stack"><thead><tr><th>Súbor</th><th>Čo obsahuje</th><th>Čo sa na ňom učíš</th></tr></thead><tbody>
+  <tr><td>README.md</td><td>Preberané učivo (obrázky, video, audio), pokyny pre VS Code a Live Server, odkazy na manuál W3Schools, rádiový stream a obrázky.</td><td>Pracovný postup a zdroje</td></tr>
+  <tr><td>index.html</td><td>Domovská stránka so 4 článkami (nadpis, autor, dátum, text, likes/dislikes). Štvrtý článok má <code>id="article-04"</code>.</td><td>Sémantické značky, <code>id</code> a <code>class</code>, odkaz na kotvu</td></tr>
+  <tr><td>blogers.html</td><td>Tabuľka blogerov: foto, meno, priezvisko, telefón, e-mail, tlačidlo Detail. Hlavička má dva riadky.</td><td><code>table</code>, <code>rowspan</code>, <code>colspan</code>, komentáre</td></tr>
+  <tr><td>bloger.html</td><td>Detail blogera: meno, e-mail, telefón, prázdne obrázky <code>cover</code> a <code>photo</code>, zatiaľ prázdny zoznam článkov.</td><td>Rozpracovaná stránka (doplníš)</td></tr>
+  <tr><td>media.html</td><td>Dva obrázky z internetu, video s <code>controls autoplay muted loop</code>, dve audiá (lokálny MP3 a živý stream Európy 2).</td><td><code>img</code>, <code>video</code>, <code>audio</code>, <code>source</code></td></tr>
+  <tr><td>contact.html</td><td>Iba nadpis „Contact“.</td><td>Kostra prázdnej stránky</td></tr>
+ </tbody></table>
+ <div class="note"><strong>Pozor:</strong> stránky pripájajú <code>styles/main.css</code>, <code>styles/layout.css</code> a CSS pre každú stránku a odkazujú na <code>media/promo.mp4</code> a <code>media/dedina.mp3</code>. Tieto súbory v archíve nie sú, takže bez nich budú stránky bez štýlov a lokálne video aj audio sa neprehrajú.</div>
+</div></section>
+
+<section class="band" id="postup"><div class="wrap">
+ <h2>Pracovný postup podľa README</h2>
+ <ol style="max-width:70ch">
+  <li>Nainštaluj si editor, napríklad <strong>VS Code</strong>.</li>
+  <li>Doplnky otvoríš skratkou <code>Ctrl + Shift + X</code>. Nainštaluj <strong>Live Server</strong>.</li>
+  <li><em>File → Open Folder</em>: vytvor priečinok so svojím priezviskom a v ňom priečinok s dnešným dátumom. Potvrď <em>Select Folder</em>.</li>
+  <li>V ľavom paneli vytvor súbory <code>index.html</code> a <code>main.css</code>.</li>
+  <li>Paletu príkazov otvoríš skratkou <code>Ctrl + Shift + P</code> a zvolíš <em>Open With Live Server</em>. Stránka sa otvorí na adrese ako <code>127.0.0.1:5500</code> a po každom uložení sa sama obnoví.</li>
+ </ol>
+ <div class="note">README hovorí vytvoriť <code>main.css</code> priamo vedľa <code>index.html</code>, ale ukážkové stránky ho hľadajú v priečinku <code>styles/</code>. Cesta v <code>href</code> sa musí zhodovať s tým, kde súbor naozaj je: buď <code>href="main.css"</code>, alebo presuň súbor do <code>styles/</code>.</div>
+</div></section>
+
+<section class="band" id="kostra"><div class="wrap grid2">
+ <div>
+  <h2>Kostra HTML dokumentu</h2>
+  <p>Každá stránka z cvičenia začína rovnako. Hlava (<code>head</code>) obsahuje informácie <em>o</em> stránke, telo (<code>body</code>) to, čo vidno.</p>
+  <ul style="max-width:66ch">
+   <li><code>&lt;!DOCTYPE html&gt;</code> povie prehliadaču, že ide o HTML5. Nie je to značka, je to deklarácia.</li>
+   <li><code>&lt;html lang="en"&gt;</code> je koreňový prvok. Atribút <code>lang</code> určuje jazyk (pre slovenský obsah patrí <code>lang="sk"</code>).</li>
+   <li><code>&lt;meta charset="UTF-8"&gt;</code> zabezpečí správne zobrazenie diakritiky a špeciálnych znakov.</li>
+   <li><code>&lt;meta name="viewport" …&gt;</code> zabezpečí, že stránka na mobile nebude zmenšená ako na počítači.</li>
+   <li><code>&lt;title&gt;</code> je text na karte prehliadača a v záložkách.</li>
+   <li><code>&lt;link rel="stylesheet" href="…"&gt;</code> pripojí externý CSS. Pri viacerých súboroch platí, že ak dve pravidlá s rovnakou špecifickosťou nastavujú to isté, vyhrá <strong>neskôr pripojený</strong> súbor. Preto ide najprv všeobecný <code>main.css</code>, potom <code>layout.css</code> a nakoniec štýl konkrétnej stránky.</li>
+  </ul>
+ </div>
+ <pre id="skeleton"></pre>
+</div></section>
+
+<section class="band" id="semantika"><div class="wrap">
+ <h2>Sémantické značky</h2>
+ <p>Sémantická značka hovorí, <em>čo</em> obsah znamená, nielen ako vyzerá. Pomáha to čítačkám obrazovky, vyhľadávačom aj tebe pri čítaní kódu. V anatómii hore klikni na ľubovoľný blok a uvidíš vysvetlenie.</p>
+ <table class="stack"><thead><tr><th>Značka</th><th>Význam</th><th>V cvičení</th></tr></thead><tbody id="semTable"></tbody></table>
+ <h3><code>id</code> vs. <code>class</code></h3>
+ <p><code>id</code> je jedinečný identifikátor: na stránke ho smie mať iba jeden prvok (<code>header-app</code>, <code>footer-app</code>, <code>article-04</code>). Používa sa na kotvy v odkazoch a v CSS cez <code>#meno</code>. <code>class</code> môže mať veľa prvkov naraz (všetky články majú <code>article-container</code>) a v CSS sa píše <code>.meno</code>.</p>
+</div></section>
+
+<section class="band" id="odkazy"><div class="wrap grid2">
+ <div>
+  <h2>Odkazy</h2>
+  <p>Odkaz je <code>&lt;a href="cieľ"&gt;text&lt;/a&gt;</code>. Navigácia v cvičení ukazuje tri druhy cieľa:</p>
+  <ul>
+   <li><strong>Absolútna adresa</strong> s protokolom: <code>https://google.com</code>, teda iný web.</li>
+   <li><strong>Relatívna cesta</strong>: <code>blogers.html</code>. Súbor sa hľadá vzhľadom na aktuálny priečinok.</li>
+   <li><strong>Kotva</strong>: <code>index.html#article-04</code> otvorí stránku a posunie ju na prvok s <code>id="article-04"</code>. Na tej istej stránke stačí <code>#article-04</code>.</li>
+  </ul>
+  <h3>Atribút <code>target</code></h3>
+  <p><code>target="_blank"</code> otvorí odkaz v novej karte. V cvičení je napísané <code>target="__blank"</code> s <strong>dvoma</strong> podčiarkovníkmi. To nie je kľúčové slovo, ale <em>meno okna</em>. Prvý klik otvorí novú kartu s týmto menom a každý ďalší klik ju znovu použije, namiesto otvorenia ďalšej. Správne je <code>_blank</code>.</p>
+ </div>
+ <div>
+  <pre id="linksCode"></pre>
+  <div class="panel"><strong>Vyskúšaj kotvu:</strong> <a href="#tabulky">#tabulky</a> ťa posunie na sekciu s <code>id="tabulky"</code> na tejto stránke.</div>
+ </div>
+</div></section>
+
+<section class="band" id="tabulky"><div class="wrap">
+ <h2>Tabuľky, <code>rowspan</code> a <code>colspan</code></h2>
+ <div class="grid2">
+  <div>
+   <p><code>&lt;table&gt;</code> obsahuje riadky <code>&lt;tr&gt;</code> (table row). V riadku sú bunky: hlavičkové <code>&lt;th&gt;</code> (tučné, centrované) a dátové <code>&lt;td&gt;</code>.</p>
+   <ul>
+    <li><code>colspan="2"</code> roztiahne bunku cez <strong>2 stĺpce</strong> (do šírky).</li>
+    <li><code>rowspan="2"</code> roztiahne bunku cez <strong>2 riadky</strong> (do výšky).</li>
+   </ul>
+   <p>Tabuľka blogerov má 6 stĺpcov. Prvý riadok hlavičky má iba 4 bunky: Foto (1) + Osobné údaje (2) + Kontaktné údaje (2) + Detail (1) = 6. „Foto“ a „Detail“ majú <code>rowspan="2"</code>, takže zaberajú aj miesto v druhom riadku. Preto sú v druhom riadku zakomentované. Keby tam ostali, tabuľka by mala o dva stĺpce viac a rozpadla by sa.</p>
+   <p>Komentár v HTML: <code>&lt;!-- text --&gt;</code>. Prehliadač ho nezobrazí.</p>
+   <div class="row" style="margin-top:8px">
+    <button data-t="row" aria-pressed="false">Zvýrazni rowspan</button>
+    <button data-t="col" aria-pressed="false">Zvýrazni colspan</button>
+    <button data-t="bad" aria-pressed="false">Odkomentuj Foto a Detail</button>
+   </div>
+  </div>
+  <div><div class="panel" style="overflow-x:auto"><table class="demo" id="demoTable"></table></div><pre id="tableCode"></pre></div>
+ </div>
+</div></section>
+
+<section class="band" id="media"><div class="wrap">
+ <h2>Obrázky, video a audio</h2>
+ <div class="grid2">
+  <div>
+   <h3>Obrázok <code>&lt;img&gt;</code></h3>
+   <p>Nepárová značka (nemá uzatváraciu). <code>src</code> je cesta alebo URL obrázka, <code>alt</code> je náhradný text: zobrazí sa, keď sa obrázok nenačíta, prečíta ho čítačka obrazovky a pomáha vyhľadávačom. V <code>bloger.html</code> sú <code>&lt;img src="" alt=""&gt;</code> zatiaľ prázdne, to treba doplniť.</p>
+   <h3>Video <code>&lt;video&gt;</code></h3>
+   <ul>
+    <li><code>controls</code> zobrazí ovládanie (play, hlasitosť, čas).</li>
+    <li><code>autoplay</code> spustí video samo. Prehliadače však automaticky spustia iba <strong>stlmené</strong> video, preto je pri ňom <code>muted</code>.</li>
+    <li><code>loop</code> prehráva dookola, <code>poster</code> je obrázok pred spustením.</li>
+    <li>Súbor sa zadáva cez <code>&lt;source src="…" type="video/mp4"&gt;</code>. Zdrojov môže byť viac a prehliadač použije prvý, ktorý vie prehrať.</li>
+    <li>Text medzi značkami („Your browser does not support…“) sa zobrazí iba v prehliadači, ktorý video nepodporuje.</li>
+   </ul>
+   <h3>Audio <code>&lt;audio&gt;</code></h3>
+   <p>Funguje rovnako ako video. MP3 má typ <code>audio/mpeg</code> (nie <code>audio/mp3</code>). <code>src</code> môže byť aj živý internetový stream, napríklad rádio. Bez <code>controls</code> prehrávač nie je vidieť.</p>
+  </div>
+  <div class="panel">
+   <strong>Poskladaj si prehrávač</strong>
+   <div class="row" style="margin:10px 0"><button data-m="video" aria-pressed="true">video</button><button data-m="audio" aria-pressed="false">audio</button></div>
+   <div class="chk" id="mediaChk"></div>
+   <pre id="mediaCode"></pre>
+   <div id="mediaOut"></div>
+   <div id="mediaMsg" aria-live="polite"></div>
+   <p class="small">Ukážkové video nemá súbor, preto vidíš iba <code>poster</code>. Audio je krátka melódia vygenerovaná priamo na stránke.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="ihrisko"><div class="wrap">
+ <h2>Ihrisko: píš HTML a hneď vidíš výsledok</h2>
+ <p>Vyber predlohu alebo píš vlastný kód. Názvy <code>obrazok.svg</code> a <code>zvuk.wav</code> sa tu nahradia ukážkovým obrázkom a zvukom.</p>
+ <div class="row" id="presets" style="margin-bottom:12px"></div>
+ <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <label><span class="small">Kód</span><textarea id="ed" spellcheck="false"></textarea></label>
+  <div><span class="small">Výsledok</span><div id="out"></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="otazky"><div class="wrap">
+ <h2>Otázky</h2>
+ <p>Otázky s krúžkom majú jednu správnu odpoveď, so štvorčekom môže byť správnych viac, pri textových doplníš odpoveď. Tlačidlo <strong>Zobraziť všetky správne odpovede</strong> ich vyznačí naraz aj s vysvetlením.</p>
+ <div class="qbar">
+  <div class="row">
+   <button id="showAll" class="pri" aria-pressed="false">Zobraziť všetky správne odpovede</button>
+   <button id="checkAll">Vyhodnotiť všetko</button>
+   <button id="resetAll">Vymazať odpovede</button>
+   <span class="score" id="score" aria-live="polite"></span>
+  </div>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div id="quiz"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Vytvorené zo súborov README.md, index.html, blogers.html, bloger.html, media.html a contact.html. Manuál: <a href="https://www.w3schools.com/html/html5_video.asp">W3Schools – video</a> · <a href="https://www.w3schools.com/html/html5_audio.asp">W3Schools – audio</a></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const hl=s=>esc(s).replace(/(&lt;!--[\s\S]*?--&gt;)/g,'<span class="c">$1</span>').replace(/(&lt;\/?[a-zA-Z0-9!]+)/g,'<span class="t">$1</span>');
+
+/* ---- anatómia ---- */
+const ana={
+ header:['<header id="header-app">','Hlavička celej stránky. Obsahuje navigáciu a je rovnaká na všetkých piatich stránkach. Má id, lebo je na stránke len raz.','<header id="header-app">\n  <nav>...</nav>\n</header>'],
+ nav:['<nav>','Blok hlavných navigačných odkazov. Obsahuje absolútny odkaz (Google), kotvu na 4. článok a relatívne odkazy na ostatné stránky.','<nav>\n  <a href="https://google.com" target="_blank">GOOGLE</a>\n  <a href="index.html#article-04">Clanok 4</a>\n  <a href="blogers.html">Blogers</a>\n</nav>'],
+ main:['<main>','Hlavný, jedinečný obsah stránky. Na stránke má byť len jeden viditeľný main. Na index.html obsahuje 4 články.','<main>\n  <article class="article-container">...</article>\n</main>'],
+ article:['<article class="article-container">','Samostatný celok, ktorý by dával zmysel aj osamote (článok, príspevok). Všetky články zdieľajú triedu article-container, aby mali rovnaký štýl.','<article class="article-container">\n  <header>...</header>\n  <section>...</section>\n  <footer>...</footer>\n</article>'],
+ aheader:['<header> v článku','Header nemusí byť len na vrchu stránky. Tu je to hlavička článku: nadpis h1 a sekcia s autorom a dátumom v značkách span.','<header>\n  <h1>NHL sa zacne 29.09.2026</h1>\n  <section>\n    <span>Milan Plachetka</span> | <span>11.09.2026</span>\n  </section>\n</header>'],
+ section:['<section>','Tematická časť obsahu. Tu obsahuje odseky p s textom článku (výplňový text Lorem ipsum).','<section>\n  <p>Lorem ipsum, dolor sit amet...</p>\n</section>'],
+ afooter:['<footer> v článku','Pätička článku s počtom páčiť sa a nepáčiť sa. Rovnako ako header môže byť footer aj vnútri článku.','<footer>\n  <span>Likes: 10</span> | <span>Dislikes: 1</span>\n</footer>'],
+ article04:['<article id="article-04">','Štvrtý článok má okrem triedy aj id. Vďaka tomu naň vedie odkaz index.html#article-04 a stránka sa po kliknutí posunie priamo k nemu.','<article class="article-container" id="article-04">'],
+ footer:['<footer id="footer-app">','Pätička celej stránky s copyrightom, rovnaká na všetkých stránkach.','<footer id="footer-app">\n  2026 @copyright\n</footer>']
+};
+const showAna=k=>{const a=ana[k];$$('#ana .bx').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ $('#anaInfo').innerHTML=`<h3>${esc(a[0])}</h3><p>${esc(a[1])}</p><pre>${hl(a[2])}</pre><p class="small">Klikni na iný blok v okne prehliadača.</p>`};
+$('#ana').addEventListener('click',e=>{const b=e.target.closest('.bx');if(b){e.stopPropagation();showAna(b.dataset.k)}});
+$('#ana').addEventListener('keydown',e=>{const b=e.target.closest('.bx');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();showAna(b.dataset.k)}});
+showAna('article');
+
+$('#skeleton').innerHTML=hl(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/home.css">
+</head>
+<body>
+    <header id="header-app">...</header>
+    <main>...</main>
+    <footer id="footer-app">2026 @copyright</footer>
+</body>
+</html>`);
+
+$('#semTable').innerHTML=[
+ ['<header>','Úvodná časť stránky alebo článku','hlavička stránky aj každého článku'],
+ ['<nav>','Navigačné odkazy','menu s 5 odkazmi'],
+ ['<main>','Hlavný obsah (iba jeden)','obsah každej stránky'],
+ ['<article>','Samostatný celok (článok)','4 články na index.html'],
+ ['<section>','Tematická časť','text článku, autor a dátum, kontajnery v media.html'],
+ ['<footer>','Záver stránky alebo článku','copyright, likes/dislikes'],
+ ['<div>, <span>','Bez významu: div je blok, span je v riadku','span pre autora, dátum; div pre e-mail a telefón']
+].map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+$('#linksCode').innerHTML=hl(`<a href="https://google.com" target="_blank">GOOGLE</a>   <!-- absolútna -->
+<a href="index.html#article-04">Clanok 4</a>            <!-- kotva -->
+<a href="blogers.html">Blogers</a>                      <!-- relatívna -->
+
+<article class="article-container" id="article-04">...</article>`);
+
+/* ---- tabuľka ---- */
+let tmode={row:false,col:false,bad:false};
+const drawTable=()=>{const r=tmode.row?' class="hl"':'',c=tmode.col?' class="hl"':'';
+ $('#demoTable').innerHTML=`<tr><th rowspan="2"${r}>Foto</th><th colspan="2"${c}>Osobne udaje</th><th colspan="2"${c}>Kontaktne udaje</th><th rowspan="2"${r}>Detail</th></tr>
+ <tr>${tmode.bad?'<th class="bad">Foto</th>':''}<th>Meno</th><th>Priezvisko</th><th>Telefon</th><th>Email</th>${tmode.bad?'<th class="bad">Detail</th>':''}</tr>
+ <tr><td>🖼</td><td>Jana</td><td>Nová</td><td>+421 900 000 000</td><td>jana@blog.sk</td><td>Detail</td></tr>`;
+ $('#tableCode').innerHTML=hl(`<tr>
+  <th rowspan="2">Foto</th>
+  <th colspan="2">Osobne udaje</th>
+  <th colspan="2">Kontaktne udaje</th>
+  <th rowspan="2">Detail</th>
+</tr>
+<tr>
+  ${tmode.bad?'<th>Foto</th>':'<!-- <th>Foto</th> -->'}
+  <th>Meno</th> <th>Priezvisko</th>
+  <th>Telefon</th> <th>Email</th>
+  ${tmode.bad?'<th>Detail</th>':'<!-- <th>Detail</th> -->'}
+</tr>`)};
+$$('[data-t]').forEach(b=>b.addEventListener('click',()=>{tmode[b.dataset.t]=!tmode[b.dataset.t];b.setAttribute('aria-pressed',tmode[b.dataset.t]);drawTable()}));
+drawTable();
+
+/* ---- ukážkové médiá ---- */
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#e7e4df"/><circle cx="470" cy="110" r="52" fill="#c8371e"/><path d="M0 360 L190 150 L330 290 L420 210 L640 360Z" fill="#171513"/><text x="32" y="64" font-family="sans-serif" font-size="36" font-weight="700" fill="#171513">obrazok.svg</text></svg>`;
+const IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+const wav=(()=>{const sr=22050,notes=[523,659,784,659,523,392],dur=.22,n=Math.floor(sr*dur*notes.length),b=new ArrayBuffer(44+n*2),v=new DataView(b);
+ const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const t=i/sr,k=Math.floor(t/dur),lt=t-k*dur,env=Math.min(1,lt*40)*Math.max(0,1-lt/dur);v.setInt16(44+i*2,Math.sin(2*Math.PI*notes[k]*t)*env*9000,true)}
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))})();
+
+let mtype='video';const attrs={video:['controls','autoplay','muted','loop','poster'],audio:['controls','autoplay','muted','loop']};
+let mon={controls:true,autoplay:true,muted:true,loop:true,poster:true};
+const drawMedia=()=>{
+ $('#mediaChk').innerHTML=attrs[mtype].map(a=>`<label><input type="checkbox" data-a="${a}" ${mon[a]?'checked':''}>${a}</label>`).join('');
+ const on=attrs[mtype].filter(a=>mon[a]);
+ const at=on.map(a=>a==='poster'?'poster="obrazok.svg"':a).join(' ');
+ const src=mtype==='video'?'<source src="media/promo.mp4" type="video/mp4">':'<source src="zvuk.wav" type="audio/wav">';
+ $('#mediaCode').innerHTML=hl(`<${mtype}${at?' '+at:''}>\n  ${src}\n  Your browser does not support the ${mtype} ${mtype==='video'?'tag':'element'}.\n</${mtype}>`);
+ const el=document.createElement(mtype);
+ on.forEach(a=>{if(a==='poster')el.poster=IMG;else if(a!=='autoplay')el[a]=true});
+ if(mtype==='audio')el.src=wav;
+ $('#mediaOut').replaceChildren(el);
+ let msg=on.includes('controls')?'':'Bez controls prehrávač nie je vidieť ani ho nemožno ovládať.';
+ if(mtype==='video'&&!on.includes('poster'))msg+=(msg?' ':'')+'Bez poster a bez súboru je video prázdne.';
+ $('#mediaMsg').textContent=msg;
+ if(on.includes('autoplay')&&mtype==='audio'){const p=el.play();if(p)p.then(()=>{$('#mediaMsg').textContent=(on.includes('muted')?'Autoplay prebehol, ale zvuk je stlmený (muted). ':'Autoplay so zvukom prehliadač tentokrát povolil. ')+msg}).catch(()=>{$('#mediaMsg').textContent='Prehliadač zablokoval autoplay so zvukom. Preto sa autoplay používa spolu s muted. '+msg})}
+};
+$('#mediaChk').addEventListener('change',e=>{mon[e.target.dataset.a]=e.target.checked;drawMedia()});
+$$('[data-m]').forEach(b=>b.addEventListener('click',()=>{mtype=b.dataset.m;$$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMedia()}));
+drawMedia();
+
+/* ---- ihrisko ---- */
+const presets={
+ 'Článok':`<article class="article-container" id="article-04">
+  <header>
+    <h1>NHL sa zacne 29.09.2026</h1>
+    <section><span>Milan Plachetka</span> | <span>11.09.2026</span></section>
+  </header>
+  <section>
+    <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit.</p>
+  </section>
+  <footer><span>Likes: 10</span> | <span>Dislikes: 1</span></footer>
+</article>`,
+ 'Tabuľka':`<table border="1">
+  <tr>
+    <th rowspan="2">Foto</th>
+    <th colspan="2">Osobne udaje</th>
+    <th colspan="2">Kontaktne udaje</th>
+    <th rowspan="2">Detail</th>
+  </tr>
+  <tr>
+    <th>Meno</th><th>Priezvisko</th>
+    <th>Telefon</th><th>Email</th>
+  </tr>
+  <tr>
+    <td><img src="obrazok.svg" alt="Foto blogera" width="80"></td>
+    <td>Jana</td><td>Nová</td>
+    <td>+421 900 000 000</td><td>jana@blog.sk</td>
+    <td><a href="bloger.html">Detail</a></td>
+  </tr>
+</table>`,
+ 'Obrázok':`<h2>Obrazok</h2>
+<img src="obrazok.svg" alt="Hory a slnko" width="300">
+<img src="neexistuje.jpg" alt="Tento text vidíš, lebo obrázok sa nenačítal">`,
+ 'Video':`<video controls muted loop width="320" poster="obrazok.svg">
+  <source src="media/promo.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>`,
+ 'Audio':`<audio controls>
+  <source src="zvuk.wav" type="audio/wav">
+  Your browser does not support the audio element.
+</audio>`,
+ 'Odkazy':`<nav>
+  <a href="https://google.com" target="_blank">GOOGLE</a> |
+  <a href="#ciel">Skoč na cieľ</a>
+</nav>
+<p style="height:300px">Dlhý obsah…</p>
+<h2 id="ciel">Tu je cieľ kotvy</h2>`
+};
+const root=$('#out').attachShadow({mode:'open'});
+const render=()=>{root.innerHTML='<style>:host{all:initial;display:block;font:16px/1.5 sans-serif;color:#111}img{max-width:100%}th,td{padding:4px 8px}</style>'+$('#ed').value.replace(/obrazok\.svg/g,IMG).replace(/zvuk\.wav/g,wav)};
+$('#presets').innerHTML=Object.keys(presets).map(k=>`<button data-p="${esc(k)}">${esc(k)}</button>`).join('');
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;$('#ed').value=presets[b.dataset.p];render()});
+$('#ed').addEventListener('input',render);
+$('#ed').value=presets['Tabuľka'];render();
+
+/* ---- kvíz ---- */
+const Q=[
+ ['Kostra','one','Čo znamená prvý riadok `<!DOCTYPE html>`?',['Pripája CSS súbor','Hovorí prehliadaču, že dokument je HTML5','Je to prvá párová značka stránky','Nastavuje jazyk stránky'],[1],'DOCTYPE je deklarácia typu dokumentu, nie značka. Prehliadač podľa nej vie, že má stránku spracovať ako HTML5.'],
+ ['Kostra','one','Ktorá značka zabezpečí správne zobrazenie diakritiky (č, ť, ľ)?',['`<meta name="viewport">`','`<html lang="sk">`','`<meta charset="UTF-8">`','`<title>`'],[2],'Kódovanie UTF-8 obsahuje znaky všetkých jazykov vrátane slovenskej diakritiky.'],
+ ['Kostra','one','Na čo slúži `<meta name="viewport" content="width=device-width, initial-scale=1.0">`?',['Na správne zobrazenie na mobiloch','Na pripojenie písma','Na nastavenie farby pozadia','Na zrýchlenie načítania'],[0],'Bez viewportu mobil zobrazí stránku zmenšenú ako na šírokom monitore.'],
+ ['Kostra','one','Kde uvidíš text zo značky `<title>`?',['Ako najväčší nadpis na stránke','Na karte prehliadača a v záložkách','V pätičke stránky','Nikde, je len pre programátora'],[1],'Title sa nezobrazuje v obsahu stránky, ale na karte (tabe) prehliadača a pri ukladaní do záložiek.'],
+ ['Kostra','text','Doplň hodnotu atribútu rel: `<link rel="______" href="styles/main.css">`',null,['stylesheet'],'Hodnota rel="stylesheet" hovorí, že pripájaný súbor je CSS.'],
+ ['Kostra','one','index.html pripája postupne main.css, layout.css a home.css. Ak dve pravidlá s rovnakou špecifickosťou nastavujú farbu nadpisu, ktoré platí?',['Z main.css','Z layout.css','Z home.css','Žiadne, vznikne chyba'],[2],'Pri rovnakej špecifickosti vyhráva pravidlo, ktoré prehliadač načíta neskôr. Preto ide štýl konkrétnej stránky na koniec.'],
+ ['Kostra','multi','Ktoré značky patria do `<head>`?',['`<meta>`','`<title>`','`<link>`','`<main>`','`<nav>`'],[0,1,2],'Head obsahuje informácie o stránke (meta, title, link). Viditeľný obsah ako main a nav patrí do body.'],
+ ['Sémantika','multi','Ktoré značky sú sémantické (majú význam)?',['`<header>`','`<div>`','`<article>`','`<nav>`','`<span>`','`<footer>`'],[0,2,3,5],'div a span sú bez významu. Ostatné hovoria, čo obsah znamená.'],
+ ['Sémantika','one','Koľko viditeľných `<main>` prvkov má mať jedna stránka?',['Ľubovoľne veľa','Jeden','Dva: jeden pre obsah, jeden pre menu','Žiadny, nie je povinný a nepoužíva sa'],[1],'Main označuje hlavný jedinečný obsah stránky, preto je len jeden.'],
+ ['Sémantika','one','V index.html je `<header>` aj vnútri `<article>`. Je to správne?',['Nie, header môže byť iba raz na stránke','Áno, header môže byť hlavičkou celej stránky aj jedného článku','Iba ak má header atribút id','Iba v HTML4'],[1],'Header a footer sa vzťahujú k najbližšiemu celku, takže ich môže mať aj každý článok.'],
+ ['Sémantika','one','Ktorá značka je určená pre blok hlavných navigačných odkazov?',['`<menu-bar>`','`<links>`','`<nav>`','`<navigation>`'],[2],'Správna značka je nav. Ostatné v HTML neexistujú (okrem menu, ktoré má iné použitie).'],
+ ['Sémantika','multi','Čo platí o `id` a `class`?',['Jedno id smie byť na stránke iba raz','Jednu triedu môže mať veľa prvkov','V CSS sa trieda zapisuje s bodkou, napr. `.article-container`','V CSS sa id zapisuje s bodkou','Na id môže smerovať odkaz cez `#`'],[0,1,2,4],'Id je jedinečné a v CSS sa píše #meno. Trieda sa opakuje a píše sa .meno.'],
+ ['Sémantika','one','Aký je rozdiel medzi `<div>` a `<span>`?',['Žiadny','div je blokový (na celý riadok), span je riadkový (v texte)','span je blokový, div riadkový','div sa môže použiť iba v body, span iba v head'],[1],'V bloger.html sú e-mail a telefón v div (každý na novom riadku), autor a dátum v span (v jednom riadku).'],
+ ['Odkazy','one','Čo urobí `target="_blank"`?',['Otvorí odkaz v tej istej karte','Otvorí odkaz v novej karte','Zablokuje odkaz','Stiahne súbor'],[1],'_blank je kľúčové slovo pre nové okno alebo kartu.'],
+ ['Odkazy','one','V súboroch je `target="__blank"` (dve podčiarkovníky). Čo sa deje?',['Funguje to rovnako ako _blank','Odkaz nefunguje vôbec','Prehliadač to berie ako meno okna: prvý klik otvorí novú kartu, ďalšie kliky použijú tú istú','Stránka sa otvorí v tej istej karte'],[2],'Kľúčové slovo je iba _blank s jedným podčiarkovníkom. Čokoľvek iné je meno okna, ktoré sa opakovane použije.'],
+ ['Odkazy','one','Čo urobí odkaz `index.html#article-04`?',['Otvorí 4. stránku webu','Otvorí index.html a posunie ju k prvku s id="article-04"','Otvorí index.html a posunie ju k prvku s class="article-04"','Nič, # sa v odkaze nesmie použiť'],[1],'Časť za # je kotva a odkazuje na id prvku, nie na triedu.'],
+ ['Odkazy','text','Odkaz `<a href="#kontakt">` má posunúť stránku na nadpis. Ktorý atribút musí mať nadpis s hodnotou "kontakt"?',null,['id'],'Kotva v odkaze hľadá prvok s rovnakým id: <h2 id="kontakt">.'],
+ ['Odkazy','multi','Ktoré adresy v href sú relatívne?',['`blogers.html`','`https://google.com`','`media.html`','`styles/main.css`'],[0,2,3],'Relatívna cesta nemá protokol a hľadá sa od priečinka aktuálnej stránky.'],
+ ['Tabuľky','one','Čo znamená značka `<tr>`?',['Bunka tabuľky','Riadok tabuľky','Stĺpec tabuľky','Nadpis tabuľky'],[1],'tr = table row (riadok). Bunky sú th a td.'],
+ ['Tabuľky','multi','Ktoré tvrdenia o bunkách platia?',['`<th>` je hlavičková bunka (štandardne tučná a centrovaná)','`<td>` je dátová bunka','Bunky sa píšu priamo do `<table>` bez `<tr>`','`<tc>` je bunka stĺpca'],[0,1],'Bunky th a td sú vždy vnútri riadku tr. Značka tc neexistuje.'],
+ ['Tabuľky','one','Čo urobí `colspan="2"`?',['Roztiahne bunku cez 2 riadky','Roztiahne bunku cez 2 stĺpce','Pridá 2 prázdne stĺpce','Zdvojnásobí šírku tabuľky'],[1],'col = stĺpec. Napríklad „Osobne udaje“ je nad stĺpcami Meno a Priezvisko.'],
+ ['Tabuľky','one','Čo urobí `rowspan="2"`?',['Roztiahne bunku cez 2 riadky','Roztiahne bunku cez 2 stĺpce','Zopakuje riadok dvakrát','Nastaví výšku riadku na 2 px'],[0],'row = riadok. „Foto“ a „Detail“ zaberajú oba riadky hlavičky.'],
+ ['Tabuľky','text','Koľko stĺpcov má tabuľka v blogers.html? (napíš číslo)',null,['6','šesť','sest'],'Foto 1 + Osobne udaje 2 + Kontaktne udaje 2 + Detail 1 = 6. Dátový riadok má tiež 6 buniek td.'],
+ ['Tabuľky','one','Prečo sú v 2. riadku hlavičky bunky Foto a Detail zakomentované?',['Lebo ich prehliadač nevie zobraziť','Lebo ich miesto už zaberajú bunky s rowspan="2" z 1. riadku, inak by vznikli 2 stĺpce navyše','Lebo komentár zväčší písmo','Lebo th sa smie použiť iba raz'],[1],'Bunka s rowspan zaberá miesto aj v nasledujúcom riadku. Ďalšie bunky by sa posunuli a tabuľka by sa rozpadla.'],
+ ['Tabuľky','one','Ako sa píše komentár v HTML?',['`// komentár`','`/* komentár */`','`<!-- komentár -->`','`# komentár`'],[2],'// a /* */ sú komentáre v JavaScripte a CSS, # v Pythone.'],
+ ['Médiá','multi','Ktoré atribúty by mala mať každá značka `<img>`?',['`src`','`alt`','`controls`','`href`'],[0,1],'src určuje obrázok, alt náhradný text. controls patrí k videu/audiu, href k odkazom.'],
+ ['Médiá','multi','Na čo slúži atribút `alt`?',['Zobrazí sa, keď sa obrázok nenačíta','Prečíta ho čítačka obrazovky nevidiacim','Pomáha vyhľadávačom pochopiť obrázok','Mení veľkosť obrázka'],[0,1,2],'Veľkosť sa mení cez width/height alebo CSS.'],
+ ['Médiá','one','Je `<img>` párová značka?',['Áno, píše sa <img></img>','Nie, je nepárová (nemá uzatváraciu značku)','Iba ak má atribút alt','Iba v tabuľke'],[1],'img, meta, link, source a br sú nepárové (void) prvky.'],
+ ['Médiá','one','Ktorý atribút zobrazí pri videu tlačidlá play, hlasitosť a časovú os?',['`autoplay`','`play`','`controls`','`buttons`'],[2],'Bez controls sa video dá ovládať iba skriptom.'],
+ ['Médiá','one','Prečo má video v media.html spolu s `autoplay` aj `muted`?',['Lebo muted je povinný pre každé video','Lebo prehliadače automaticky spustia iba stlmené video','Lebo video nemá zvukovú stopu','Lebo muted zrýchli načítanie'],[1],'Prehliadače blokujú automatické prehrávanie so zvukom, aby neobťažovali používateľa.'],
+ ['Médiá','one','Čo robí atribút `loop`?',['Prehráva video dookola','Prehrá video iba raz','Zobrazí zoznam videí','Spomalí video'],[0],'Po skončení sa video spustí znova od začiatku.'],
+ ['Médiá','one','Kedy sa zobrazí text „Your browser does not support the video tag.“?',['Vždy pod videom','Iba keď prehliadač nepodporuje značku video','Keď sa video skončí','Keď chýba atribút controls'],[1],'Text vnútri značky video je náhradný obsah pre staré prehliadače.'],
+ ['Médiá','one','Prečo sa súbor zadáva cez `<source>` namiesto atribútu `src`?',['Lebo src pri videu nefunguje','Lebo zdrojov môže byť viac (napr. mp4 a webm) a prehliadač použije prvý, ktorý vie prehrať','Lebo source zmenší video','Lebo source je povinný pre autoplay'],[1],'src na značke video funguje tiež, ale source umožňuje viac formátov naraz.'],
+ ['Médiá','text','Doplň typ MP4 videa: `<source src="media/promo.mp4" type="______">`',null,['video/mp4'],'Typ (MIME) sa skladá z druhu a formátu: video/mp4.'],
+ ['Médiá','one','Aký je správny typ pre MP3 súbor?',['`audio/mp3`','`audio/mpeg`','`music/mp3`','`sound/mpeg`'],[1],'Oficiálny MIME typ MP3 je audio/mpeg, presne ako v media.html.'],
+ ['Médiá','one','Môže `<audio>` prehrávať živý internetový stream (napr. rádio Európa 2)?',['Nie, iba súbory v priečinku projektu','Áno, src môže byť URL streamu','Iba s atribútom loop','Iba cez značku video'],[1],'V media.html je druhé audio práve stream https://stream.bauermedia.sk/europa2-lo.mp3.'],
+ ['Médiá','one','Čo sa stane, ak `<audio>` nemá atribút `controls`?',['Prehrávač sa nezobrazí','Audio sa prehrá automaticky','Zobrazí sa chyba','Nič, controls je predvolený'],[0],'Bez controls nie je na stránke nič vidieť.'],
+ ['Postup','one','Na čo je doplnok Live Server vo VS Code?',['Nahrá stránku na internet','Spustí stránku na lokálnom serveri a po uložení ju sám obnoví','Skontroluje pravopis','Skomprimuje obrázky'],[1],'Stránka beží napr. na 127.0.0.1:5500 a mení sa hneď po uložení súboru.'],
+ ['Postup','one','Akou skratkou otvoríš vo VS Code doplnky (Extensions)?',['`Ctrl + Shift + P`','`Ctrl + Shift + X`','`Ctrl + S`','`Ctrl + Shift + E`'],[1],'Ctrl+Shift+P je paleta príkazov, kde zvolíš „Open With Live Server“.'],
+ ['Postup','one','Stránka má `<link rel="stylesheet" href="styles/main.css">`, ale main.css máš vedľa index.html. Čo sa stane?',['Štýl sa načíta, cesta sa nájde automaticky','Štýl sa nenačíta, lebo súbor nie je v priečinku styles','Stránka sa vôbec nezobrazí','Zobrazí sa chybová hláška na stránke'],[1],'Treba zmeniť href na "main.css" alebo presunúť súbor do priečinka styles. Stránka sa zobrazí, len bez štýlov.']
+];
+const topics=['Všetko',...new Set(Q.map(q=>q[0]))];let topic='Všetko',showing=false;
+$('#quiz').innerHTML=Q.map((q,i)=>{const [t,type,txt,opts]=q;
+ const body=type==='text'?`<input class="txt" id="q${i}t" autocomplete="off" aria-label="Odpoveď">`:
+  opts.map((o,j)=>`<label class="opt" id="q${i}o${j}"><input type="${type==='one'?'radio':'checkbox'}" name="q${i}" value="${j}"><span>${fmt(o)}</span></label>`).join('');
+ const right=type==='text'?`<code>${esc(q[4][0])}</code>`:q[4].map(j=>fmt(opts[j])).join(' · ');
+ return `<div class="q" id="q${i}" data-t="${esc(t)}"><div class="qh"><span class="qn">${i+1}.</span><span class="qt">${esc(t)} · ${type==='one'?'jedna odpoveď':type==='multi'?'viac odpovedí':'doplň'}</span></div>
+ <p class="qq">${fmt(txt)}</p>${body}
+ <div class="row" style="margin-top:10px"><button data-c="${i}">Skontrolovať</button><button data-s="${i}" aria-pressed="false">Ukáž odpoveď</button><span class="res" id="r${i}"></span></div>
+ <div class="ans"><b>Správne:</b> ${right}<br>${fmt(q[5])}</div></div>`}).join('');
+const norm=s=>s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^["']|["']$/g,'');
+const answered=i=>{const q=Q[i];return q[1]==='text'?$(`#q${i}t`).value.trim()!=='':$$(`[name=q${i}]:checked`).length>0};
+const isRight=i=>{const q=Q[i];if(q[1]==='text')return q[4].some(a=>norm(a)===norm($(`#q${i}t`).value));
+ const sel=$$(`[name=q${i}]:checked`).map(x=>+x.value).sort().join();return sel===[...q[4]].sort().join()};
+const mark=(i,show)=>{const q=Q[i],box=$(`#q${i}`);
+ if(q[1]!=='text')q[3].forEach((_,j)=>{const l=$(`#q${i}o${j}`),c=q[4].includes(j),ch=l.querySelector('input').checked;l.classList.toggle('ok',show&&c);l.classList.toggle('no',show&&ch&&!c)});
+ box.classList.toggle('show',show);box.querySelector('[data-s]').setAttribute('aria-pressed',show);box.querySelector('[data-s]').textContent=show?'Skryť odpoveď':'Ukáž odpoveď'};
+const check=i=>{const r=$(`#r${i}`),box=$(`#q${i}`);if(!answered(i)){r.textContent='Najprv odpovedz';r.className='res w';return null}
+ const ok=isRight(i);r.textContent=ok?'Správne':'Nesprávne';r.className='res '+(ok?'g':'w');box.classList.toggle('good',ok);box.classList.toggle('wrong',!ok);mark(i,true);return ok};
+const score=()=>{const vis=Q.map((_,i)=>i).filter(i=>topic==='Všetko'||Q[i][0]===topic);
+ const done=vis.filter(i=>$(`#r${i}`).classList.contains('g')||$(`#r${i}`).textContent==='Nesprávne'),good=done.filter(i=>$(`#r${i}`).classList.contains('g'));
+ $('#score').textContent=`${good.length} / ${vis.length} správne`};
+$('#quiz').addEventListener('click',e=>{const c=e.target.closest('[data-c]'),s=e.target.closest('[data-s]');
+ if(c){check(+c.dataset.c);score()}
+ if(s){const i=+s.dataset.s;mark(i,!$(`#q${i}`).classList.contains('show'))}});
+$('#showAll').addEventListener('click',()=>{showing=!showing;$('#showAll').setAttribute('aria-pressed',showing);$('#showAll').textContent=showing?'Skryť správne odpovede':'Zobraziť všetky správne odpovede';Q.forEach((_,i)=>mark(i,showing))});
+$('#checkAll').addEventListener('click',()=>{Q.forEach((_,i)=>{if(answered(i))check(i)});score()});
+$('#resetAll').addEventListener('click',()=>{$$('#quiz input').forEach(x=>{x.type==='text'?x.value='':x.checked=false});
+ Q.forEach((_,i)=>{const b=$(`#q${i}`);b.classList.remove('good','wrong');$(`#r${i}`).textContent='';$(`#r${i}`).className='res';mark(i,showing)});score()});
+const drawChips=()=>{$('#chips').innerHTML=topics.map(t=>`<button data-f="${esc(t)}" aria-pressed="${t===topic}">${esc(t)} (${t==='Všetko'?Q.length:Q.filter(q=>q[0]===t).length})</button>`).join('')};
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;topic=b.dataset.f;drawChips();
+ $$('#quiz .q').forEach(q=>q.hidden=!(topic==='Všetko'||q.dataset.t===topic));score()});
+drawChips();score();
+}
+</script>
+</body>
+</html>
