@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Otázky – raw</title>
+<style>
+html,body{margin:0;background:#000;color:#fff}
+pre{margin:0;padding:24px;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<pre id="raw"></pre>
+<script src="otazky.js"></script>
+<script>
+let n=0;
+document.getElementById('raw').textContent=window.QA.flatMap(([,list])=>list).map(([q,a])=>`${++n}. ${q.replace(/`/g,'')}\n${a.replace(/`/g,'')}`).join('\n\n');
+</script>
+</body>
+</html>
